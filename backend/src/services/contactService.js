@@ -21,9 +21,19 @@ const COLLATION = { locale: 'en', strength: 2 };
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-const SEARCH_FIELDS = ['firstName', 'lastName', 'company', 'jobTitle', 'emails.email', 'phones.number'];
+const SEARCH_FIELDS = [
+  'firstName',
+  'lastName',
+  'company',
+  'jobTitle',
+  'emails.email',
+  'phones.number',
+];
 
-export async function listContacts(ownerId, { search, tag, favorite, trash, sort, page, pageSize }) {
+export async function listContacts(
+  ownerId,
+  { search, tag, favorite, trash, sort, page, pageSize },
+) {
   const filter = { owner: ownerId, deletedAt: trash ? { $ne: null } : null };
   if (favorite !== undefined) filter.isFavorite = favorite;
   if (tag) filter.tags = tag;
@@ -48,7 +58,13 @@ export async function listContacts(ownerId, { search, tag, favorite, trash, sort
     Contact.countDocuments(filter),
   ]);
 
-  return { items, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
+  return {
+    items,
+    total,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(total / pageSize)),
+  };
 }
 
 export async function getContact(ownerId, id) {
@@ -96,13 +112,21 @@ export async function restoreContact(ownerId, id) {
 
 /** Permanent delete, only allowed for contacts already in the trash. */
 export async function deleteContactForever(ownerId, id) {
-  const result = await Contact.deleteOne({ _id: id, owner: ownerId, deletedAt: { $ne: null } });
+  const result = await Contact.deleteOne({
+    _id: id,
+    owner: ownerId,
+    deletedAt: { $ne: null },
+  });
   if (result.deletedCount === 0) throw notFound('Contact in trash');
 }
 
 /** Contacts whose birthday falls within the next `days` days, soonest first. */
 export async function upcomingBirthdays(ownerId, days, today = new Date()) {
-  const contacts = await Contact.find({ owner: ownerId, deletedAt: null, birthday: { $ne: null } });
+  const contacts = await Contact.find({
+    owner: ownerId,
+    deletedAt: null,
+    birthday: { $ne: null },
+  });
   const start = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
   const DAY = 24 * 60 * 60 * 1000;
 
@@ -129,7 +153,10 @@ export async function upcomingBirthdays(ownerId, days, today = new Date()) {
 async function assertTagsBelongToOwner(ownerId, tagIds) {
   if (!tagIds || tagIds.length === 0) return;
   const unique = [...new Set(tagIds)];
-  const count = await Tag.countDocuments({ _id: { $in: unique }, owner: ownerId });
+  const count = await Tag.countDocuments({
+    _id: { $in: unique },
+    owner: ownerId,
+  });
   if (count !== unique.length) {
     throw new AppError(400, 'INVALID_TAGS', 'One or more tags do not exist');
   }
@@ -143,7 +170,10 @@ function normalizePrimary(data) {
     if (!Array.isArray(list) || list.length === 0) continue;
     let primaryIndex = list.findIndex((item) => item.isPrimary);
     if (primaryIndex === -1) primaryIndex = 0;
-    result[key] = list.map((item, i) => ({ ...item, isPrimary: i === primaryIndex }));
+    result[key] = list.map((item, i) => ({
+      ...item,
+      isPrimary: i === primaryIndex,
+    }));
   }
   if (result.tags) result.tags = [...new Set(result.tags)];
   return result;

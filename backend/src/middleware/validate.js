@@ -20,7 +20,10 @@ export function validate(schemas) {
         req.valid[part] = result.data;
       } else {
         for (const issue of result.error.issues) {
-          problems.push({ field: issue.path.join('.') || part, message: issue.message });
+          problems.push({
+            field: issue.path.join('.') || part,
+            message: issue.message,
+          });
         }
       }
     }

@@ -24,7 +24,11 @@ contactRoutes.post('/', validate({ body: contactBody }), contacts.create);
 contactRoutes.get('/birthdays/upcoming', validate({ query: birthdaysQuery }), contacts.birthdays);
 
 contactRoutes.get('/:id', validate({ params: idParams }), contacts.get);
-contactRoutes.patch('/:id', validate({ params: idParams, body: contactPatchBody }), contacts.update);
+contactRoutes.patch(
+  '/:id',
+  validate({ params: idParams, body: contactPatchBody }),
+  contacts.update,
+);
 contactRoutes.delete('/:id', validate({ params: idParams }), contacts.trash);
 contactRoutes.post('/:id/restore', validate({ params: idParams }), contacts.restore);
 contactRoutes.delete('/:id/permanent', validate({ params: idParams }), contacts.destroy);

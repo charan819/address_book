@@ -7,10 +7,17 @@ describe('POST /auth/register', () => {
   it('creates the account and logs the user in straight away', async () => {
     const res = await api()
       .post('/api/v1/auth/register')
-      .send({ name: 'Asha', email: 'ASHA@Example.com', password: 'password123' })
+      .send({
+        name: 'Asha',
+        email: 'ASHA@Example.com',
+        password: 'password123',
+      })
       .expect(201);
 
-    expect(res.body.user).toMatchObject({ name: 'Asha', email: 'asha@example.com' });
+    expect(res.body.user).toMatchObject({
+      name: 'Asha',
+      email: 'asha@example.com',
+    });
     expect(res.body.accessToken).toBeTypeOf('string');
 
     const cookie = getCookie(res);
@@ -28,7 +35,11 @@ describe('POST /auth/register', () => {
     await registerUser({ email: 'dup@example.com' });
     const res = await api()
       .post('/api/v1/auth/register')
-      .send({ name: 'Again', email: 'dup@example.com', password: 'password123' })
+      .send({
+        name: 'Again',
+        email: 'dup@example.com',
+        password: 'password123',
+      })
       .expect(409);
     expect(res.body.error.code).toBe('EMAIL_TAKEN');
   });
@@ -120,7 +131,11 @@ describe('refresh tokens', () => {
 describe('account settings', () => {
   it('updates the display name', async () => {
     const { auth } = await registerUser();
-    const res = await api().patch('/api/v1/auth/me').set(auth).send({ name: 'New Name' }).expect(200);
+    const res = await api()
+      .patch('/api/v1/auth/me')
+      .set(auth)
+      .send({ name: 'New Name' })
+      .expect(200);
     expect(res.body.user.name).toBe('New Name');
   });
 

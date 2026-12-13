@@ -46,7 +46,11 @@ export async function issueTokens(userId) {
 
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const expiresAt = new Date(Date.now() + env.REFRESH_TOKEN_DAYS * DAY_MS);
-  await RefreshToken.create({ user: userId, tokenHash: sha256(refreshToken), expiresAt });
+  await RefreshToken.create({
+    user: userId,
+    tokenHash: sha256(refreshToken),
+    expiresAt,
+  });
 
   return { accessToken, refreshToken, refreshExpiresAt: expiresAt };
 }
@@ -55,7 +59,9 @@ export async function issueTokens(userId) {
 export async function rotateRefreshToken(rawToken) {
   if (!rawToken) throw unauthorized('Not logged in');
 
-  const stored = await RefreshToken.findOneAndDelete({ tokenHash: sha256(rawToken) });
+  const stored = await RefreshToken.findOneAndDelete({
+    tokenHash: sha256(rawToken),
+  });
   if (!stored || stored.expiresAt < new Date()) {
     throw unauthorized('Session expired, please log in again', 'SESSION_EXPIRED');
   }

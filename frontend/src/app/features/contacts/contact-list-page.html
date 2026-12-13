@@ -1,0 +1,168 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <h1>{{ favorite() === 'true' ? 'Favourites' : 'Contacts' }}</h1>
+      @if (result(); as r) {
+        <p class="muted">{{ r.total }} {{ r.total === 1 ? 'contact' : 'contacts' }}</p>
+      }
+    </div>
+    <a matButton="filled" routerLink="/contacts/new" data-testid="new-contact">
+      <mat-icon>person_add</mat-icon>
+      New contact
+    </a>
+  </header>
+
+  <!-- Upcoming birthdays (next 14 days) -->
+  @if (birthdays().length > 0 && !hasFilters()) {
+    <section class="birthdays" aria-label="Upcoming birthdays">
+      <mat-icon>cake</mat-icon>
+      <div class="birthday-list">
+        @for (b of birthdays(); track b.contact.id) {
+          <a [routerLink]="['/contacts', b.contact.id]" class="birthday">
+            <strong>{{ b.contact.firstName }} {{ b.contact.lastName }}</strong>
+            @if (b.daysUntil === 0) {
+              <span>today! 🎉</span>
+            } @else if (b.daysUntil === 1) {
+              <span>tomorrow</span>
+            } @else {
+              <span>{{ b.date | date: 'd MMM' : 'UTC' }}</span>
+            }
+            <span class="muted">turns {{ b.turning }}</span>
+          </a>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- Search, filters and sort -->
+  <section class="toolbar">
+    <mat-form-field appearance="outline" class="search" subscriptSizing="dynamic">
+      <mat-icon matPrefix>search</mat-icon>
+      <mat-label>Search name, company, email, phone…</mat-label>
+      <input
+        matInput
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+        data-testid="search"
+      />
+      @if (searchText()) {
+        <button matIconButton matSuffix (click)="searchText.set('')" aria-label="Clear search">
+          <mat-icon>close</mat-icon>
+        </button>
+      }
+    </mat-form-field>
+
+    <mat-button-toggle-group
+      [value]="favorite() === 'true' ? 'fav' : 'all'"
+      (change)="setFilter({ favorite: $event.value === 'fav' ? 'true' : null })"
+      aria-label="Show"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="all">All</mat-button-toggle>
+      <mat-button-toggle value="fav"><mat-icon>star</mat-icon> Favourites</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field appearance="outline" class="select" subscriptSizing="dynamic">
+      <mat-label>Tag</mat-label>
+      <mat-select
+        [value]="tag() ?? ''"
+        (selectionChange)="setFilter({ tag: $event.value || null })"
+      >
+        <mat-option value="">All tags</mat-option>
+        @for (t of tagsService.tags(); track t.id) {
+          <mat-option [value]="t.id">
+            <span class="dot" [style.background]="t.color"></span> {{ t.name }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="select" subscriptSizing="dynamic">
+      <mat-label>Sort</mat-label>
+      <mat-select [value]="sort()" (selectionChange)="sort.set($event.value)">
+        @for (s of sortOptions; track s.value) {
+          <mat-option [value]="s.value">{{ s.label }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </section>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error()) {
+    <p class="error-box" role="alert">{{ error() }}</p>
+  }
+
+  <!-- The list -->
+  @if (result(); as r) {
+    @if (r.items.length > 0) {
+      <ul class="contact-list" data-testid="contact-list">
+        @for (c of r.items; track c.id) {
+          <li>
+            <a class="contact-row" [routerLink]="['/contacts', c.id]">
+              <app-avatar [firstName]="c.firstName" [lastName]="c.lastName" />
+              <div class="main">
+                <span class="name">{{ c.firstName }} {{ c.lastName }}</span>
+                @if (c.jobTitle || c.company) {
+                  <span class="muted">
+                    {{ c.jobTitle }}{{ c.jobTitle && c.company ? ' · ' : '' }}{{ c.company }}
+                  </span>
+                }
+              </div>
+              <div class="details">
+                @if (primaryPhone(c)) {
+                  <span><mat-icon>call</mat-icon>{{ primaryPhone(c) }}</span>
+                }
+                @if (primaryEmail(c)) {
+                  <span><mat-icon>mail</mat-icon>{{ primaryEmail(c) }}</span>
+                }
+              </div>
+              <div class="tags">
+                @for (tagId of c.tags; track tagId) {
+                  @if (tagsService.byId().get(tagId); as t) {
+                    <span class="tag-chip" [style.--tag-color]="t.color">{{ t.name }}</span>
+                  }
+                }
+              </div>
+              <button
+                matIconButton
+                class="star"
+                [class.on]="c.isFavorite"
+                (click)="toggleFavorite(c, $event)"
+                [matTooltip]="c.isFavorite ? 'Remove from favourites' : 'Add to favourites'"
+                [attr.aria-label]="c.isFavorite ? 'Remove from favourites' : 'Add to favourites'"
+              >
+                <mat-icon [class.filled]="c.isFavorite">star</mat-icon>
+              </button>
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (r.total > 10) {
+        <mat-paginator
+          [length]="r.total"
+          [pageIndex]="r.page - 1"
+          [pageSize]="r.pageSize"
+          [pageSizeOptions]="[10, 20, 50]"
+          (page)="onPage($event)"
+          aria-label="Choose page"
+        />
+      }
+    } @else if (hasFilters()) {
+      <div class="empty">
+        <mat-icon>search_off</mat-icon>
+        <p>No contacts match your search.</p>
+        <button matButton="outlined" (click)="clearFilters()">Clear filters</button>
+      </div>
+    } @else {
+      <div class="empty">
+        <mat-icon>group_add</mat-icon>
+        <p>You have no contacts yet.</p>
+        <a matButton="filled" routerLink="/contacts/new">Add your first contact</a>
+      </div>
+    }
+  }
+</div>

@@ -5,7 +5,11 @@ import { toJSONOptions } from './toJSON.js';
 
 const tagSchema = new mongoose.Schema(
   {
-    owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    owner: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
     name: { type: String, required: true, trim: true, maxlength: 30 },
     color: { type: String, default: '#5c6bc0' },
   },

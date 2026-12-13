@@ -1,0 +1,117 @@
+// Global styles: the Material theme + a few shared helper classes used by many pages.
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$orange-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  // light or dark is set by ThemeService (core/theme.service.ts)
+  color-scheme: light;
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  height: 100%;
+}
+
+// Filled icon variant (e.g. a filled star for favourites)
+.mat-icon.filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+// ---------- page layout ----------
+
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+
+  &.narrow {
+    max-width: 860px;
+  }
+
+  @media (max-width: 600px) {
+    padding: 16px 12px;
+  }
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  h1 {
+    font: var(--mat-sys-headline-medium);
+    margin: 0;
+  }
+
+  p {
+    margin: 4px 0 0;
+  }
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error-box {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+// ---------- tags ----------
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.tag-chip {
+  --tag-color: #5c6bc0;
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  color: var(--tag-color);
+  background: color-mix(in srgb, var(--tag-color) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tag-color) 40%, transparent);
+  white-space: nowrap;
+}
+
+// ---------- buttons ----------
+
+.danger.mat-mdc-button-base {
+  background: var(--mat-sys-error);
+  color: var(--mat-sys-on-error);
+}
+
+.danger-text.mat-mdc-button-base {
+  color: var(--mat-sys-error);
+}
+
+// ---------- snackbar ----------
+
+.snack-error {
+  --mat-snack-bar-container-color: var(--mat-sys-error-container);
+  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error-container);
+}

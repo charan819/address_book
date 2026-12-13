@@ -1,0 +1,88 @@
+.back {
+  margin: 0 0 8px -12px;
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 0 0 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-card {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--mat-sys-surface-container-low);
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 16px;
+    font: var(--mat-sys-title-small);
+    color: var(--mat-sys-primary);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 0 16px;
+
+  &.two {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+.list-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+
+  .label-field {
+    width: 140px;
+  }
+
+  .grow {
+    flex: 1;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+.address-block + .address-block {
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  padding-top: 12px;
+}
+
+.primary-btn mat-icon {
+  color: var(--mat-sys-outline);
+}
+
+.primary-btn.on mat-icon {
+  color: var(--mat-sys-primary);
+}
+
+.full {
+  width: 100%;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--mat-sys-surface);
+}
+
+.error-box ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+}

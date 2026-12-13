@@ -10,7 +10,11 @@ import { PHONE_LABELS, EMAIL_LABELS, ADDRESS_LABELS } from '../models/Contact.js
 export const objectId = z.string().regex(/^[a-f0-9]{24}$/i, 'Invalid id');
 export const idParams = z.object({ id: objectId });
 
-const email = z.string({ error: 'Email is required' }).trim().toLowerCase().pipe(z.email('Invalid email address'));
+const email = z
+  .string({ error: 'Email is required' })
+  .trim()
+  .toLowerCase()
+  .pipe(z.email('Invalid email address'));
 const optionalText = (max) => z.string().trim().max(max);
 
 // ---------- auth ----------
@@ -74,7 +78,11 @@ const birthday = z
 // Note: no .default() values here on purpose. For PATCH we use .partial(), and only the
 // fields actually sent should change. Defaults for new contacts live in the Mongoose model.
 export const contactBody = z.object({
-  firstName: z.string({ error: 'First name is required' }).trim().min(1, 'First name is required').max(100),
+  firstName: z
+    .string({ error: 'First name is required' })
+    .trim()
+    .min(1, 'First name is required')
+    .max(100),
   lastName: optionalText(100).optional(),
   company: optionalText(100).optional(),
   jobTitle: optionalText(100).optional(),

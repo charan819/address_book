@@ -12,6 +12,9 @@ export const authRateLimit = rateLimit({
   skip: () => env.NODE_ENV === 'test',
   handler: (_req, res) =>
     res.status(429).json({
-      error: { code: 'TOO_MANY_REQUESTS', message: 'Too many attempts, please try again later' },
+      error: {
+        code: 'TOO_MANY_REQUESTS',
+        message: 'Too many attempts, please try again later',
+      },
     }),
 });

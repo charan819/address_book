@@ -13,7 +13,10 @@ const cookieOptions = {
 };
 
 function sendSession(res, status, user, tokens) {
-  res.cookie(REFRESH_COOKIE, tokens.refreshToken, { ...cookieOptions, expires: tokens.refreshExpiresAt });
+  res.cookie(REFRESH_COOKIE, tokens.refreshToken, {
+    ...cookieOptions,
+    expires: tokens.refreshExpiresAt,
+  });
   res.status(status).json({ user, accessToken: tokens.accessToken });
 }
 
@@ -49,7 +52,9 @@ export async function me(req, res) {
 }
 
 export async function updateMe(req, res) {
-  res.json({ user: await authService.updateProfile(req.userId, req.valid.body) });
+  res.json({
+    user: await authService.updateProfile(req.userId, req.valid.body),
+  });
 }
 
 export async function changePassword(req, res) {

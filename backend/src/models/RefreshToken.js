@@ -6,7 +6,12 @@ import mongoose from 'mongoose';
 
 const refreshTokenSchema = new mongoose.Schema(
   {
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+      index: true,
+    },
     tokenHash: { type: String, required: true, unique: true },
     // MongoDB automatically deletes the document once this date has passed (TTL index).
     expiresAt: { type: Date, required: true, index: { expires: 0 } },

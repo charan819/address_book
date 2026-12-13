@@ -1,0 +1,271 @@
+<div class="page narrow">
+  <a matButton [routerLink]="isEdit() ? ['/contacts', id()] : ['/contacts']" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    Cancel
+  </a>
+
+  <h1>{{ isEdit() ? 'Edit contact' : 'New contact' }}</h1>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error()) {
+    <div class="error-box" role="alert">
+      {{ error() }}
+      @if (errorList().length) {
+        <ul>
+          @for (e of errorList(); track e) {
+            <li>{{ e }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <!-- Basic info -->
+    <section class="form-card">
+      <h2><mat-icon>person</mat-icon> Basic info</h2>
+      <div class="grid two">
+        <mat-form-field appearance="outline">
+          <mat-label>First name</mat-label>
+          <input matInput formControlName="firstName" required data-testid="firstName" />
+          @if (form.controls.firstName.hasError('required')) {
+            <mat-error>First name is required</mat-error>
+          }
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Last name</mat-label>
+          <input matInput formControlName="lastName" data-testid="lastName" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Company</mat-label>
+          <input matInput formControlName="company" data-testid="company" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Job title</mat-label>
+          <input matInput formControlName="jobTitle" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Birthday</mat-label>
+          <input matInput type="date" formControlName="birthday" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Tags</mat-label>
+          <mat-select formControlName="tags" multiple>
+            @for (t of tagsService.tags(); track t.id) {
+              <mat-option [value]="t.id">
+                <span class="dot" [style.background]="t.color"></span> {{ t.name }}
+              </mat-option>
+            } @empty {
+              <mat-option disabled>No tags yet. Create them on the Tags page</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+      <mat-checkbox formControlName="isFavorite">Add to favourites ⭐</mat-checkbox>
+    </section>
+
+    <!-- Phones -->
+    <section class="form-card" formArrayName="phones">
+      <h2><mat-icon>call</mat-icon> Phone numbers</h2>
+      <!--
+        "track group" (not "track $index") is important: when an existing contact loads, the
+        rows are replaced with new FormGroups. Tracking by index would reuse the old inputs,
+        which stay connected to the OLD (empty) controls, so the loaded values wouldn't show.
+      -->
+      @for (group of form.controls.phones.controls; track group; let i = $index) {
+        <div class="list-row" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="label-field">
+            <mat-label>Label</mat-label>
+            <mat-select formControlName="label">
+              @for (l of phoneLabels; track l) {
+                <mat-option [value]="l">{{ l }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>Number</mat-label>
+            <input
+              matInput
+              type="tel"
+              formControlName="number"
+              placeholder="+91 98765 43210"
+              [attr.data-testid]="'phone-' + i"
+            />
+            @if (group.controls.number.hasError('pattern')) {
+              <mat-error>Only digits, spaces and + - ( )</mat-error>
+            }
+          </mat-form-field>
+          <ng-container
+            *ngTemplateOutlet="
+              rowActions;
+              context: {
+                list: 'phones',
+                i,
+                primary: group.controls.isPrimary.value,
+                count: form.controls.phones.length,
+              }
+            "
+          />
+        </div>
+      }
+      <button matButton type="button" (click)="add('phones')">
+        <mat-icon>add</mat-icon> Add phone
+      </button>
+    </section>
+
+    <!-- Emails -->
+    <section class="form-card" formArrayName="emails">
+      <h2><mat-icon>mail</mat-icon> Email addresses</h2>
+      @for (group of form.controls.emails.controls; track group; let i = $index) {
+        <div class="list-row" [formGroupName]="i">
+          <mat-form-field appearance="outline" class="label-field">
+            <mat-label>Label</mat-label>
+            <mat-select formControlName="label">
+              @for (l of emailLabels; track l) {
+                <mat-option [value]="l">{{ l }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="grow">
+            <mat-label>Email</mat-label>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              [attr.data-testid]="'email-' + i"
+            />
+            @if (group.controls.email.hasError('email')) {
+              <mat-error>Enter a valid email address</mat-error>
+            }
+          </mat-form-field>
+          <ng-container
+            *ngTemplateOutlet="
+              rowActions;
+              context: {
+                list: 'emails',
+                i,
+                primary: group.controls.isPrimary.value,
+                count: form.controls.emails.length,
+              }
+            "
+          />
+        </div>
+      }
+      <button matButton type="button" (click)="add('emails')">
+        <mat-icon>add</mat-icon> Add email
+      </button>
+    </section>
+
+    <!-- Addresses -->
+    <section class="form-card" formArrayName="addresses">
+      <h2><mat-icon>home</mat-icon> Addresses</h2>
+      @for (group of form.controls.addresses.controls; track group; let i = $index) {
+        <div class="address-block" [formGroupName]="i">
+          <div class="list-row">
+            <mat-form-field appearance="outline" class="label-field">
+              <mat-label>Label</mat-label>
+              <mat-select formControlName="label">
+                @for (l of addressLabels; track l) {
+                  <mat-option [value]="l">{{ l }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <span class="grow"></span>
+            <ng-container
+              *ngTemplateOutlet="
+                rowActions;
+                context: {
+                  list: 'addresses',
+                  i,
+                  primary: group.controls.isPrimary.value,
+                  count: form.controls.addresses.length,
+                }
+              "
+            />
+          </div>
+          <div class="grid two">
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 1</mat-label>
+              <input matInput formControlName="line1" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Address line 2</mat-label>
+              <input matInput formControlName="line2" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>City</mat-label>
+              <input matInput formControlName="city" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>State</mat-label>
+              <input matInput formControlName="state" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>PIN / postal code</mat-label>
+              <input matInput formControlName="postalCode" />
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Country</mat-label>
+              <input matInput formControlName="country" />
+            </mat-form-field>
+          </div>
+        </div>
+      }
+      <button matButton type="button" (click)="add('addresses')">
+        <mat-icon>add</mat-icon> Add address
+      </button>
+    </section>
+
+    <!-- Notes -->
+    <section class="form-card">
+      <h2><mat-icon>notes</mat-icon> Notes</h2>
+      <mat-form-field appearance="outline" class="full">
+        <mat-label>Notes</mat-label>
+        <textarea matInput formControlName="notes" rows="4"></textarea>
+        <mat-hint align="end">{{ form.controls.notes.value.length }} / 2000</mat-hint>
+      </mat-form-field>
+    </section>
+
+    <div class="form-actions">
+      <a matButton [routerLink]="isEdit() ? ['/contacts', id()] : ['/contacts']">Cancel</a>
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="saving() || loading()"
+        data-testid="save"
+      >
+        <mat-icon>save</mat-icon>
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- The "primary" and "remove" buttons, shared by every list row -->
+<ng-template #rowActions let-list="list" let-i="i" let-primary="primary" let-count="count">
+  @if (count > 1) {
+    <button
+      matIconButton
+      type="button"
+      (click)="makePrimary(list, i)"
+      [matTooltip]="primary ? 'Primary' : 'Make primary'"
+      [attr.aria-label]="primary ? 'Primary' : 'Make primary'"
+      class="primary-btn"
+      [class.on]="primary"
+    >
+      <mat-icon [class.filled]="primary">check_circle</mat-icon>
+    </button>
+  }
+  <button
+    matIconButton
+    type="button"
+    (click)="remove(list, i)"
+    matTooltip="Remove"
+    aria-label="Remove"
+  >
+    <mat-icon>delete_outline</mat-icon>
+  </button>
+</ng-template>

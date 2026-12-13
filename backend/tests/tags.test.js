@@ -6,7 +6,9 @@ const URL = '/api/v1/tags';
 describe('tags', () => {
   it('creates, lists (with contact counts), renames and deletes', async () => {
     const { auth } = await registerUser();
-    const work = (await api().post(URL).set(auth).send({ name: 'Work', color: '#ff0000' }).expect(201)).body;
+    const work = (
+      await api().post(URL).set(auth).send({ name: 'Work', color: '#ff0000' }).expect(201)
+    ).body;
     await api().post(URL).set(auth).send({ name: 'family' }).expect(201);
     await createContact(auth, { tags: [work.id] });
     await createContact(auth, { tags: [work.id] });
@@ -17,7 +19,11 @@ describe('tags', () => {
       ['Work', 2],
     ]);
 
-    const renamed = await api().patch(`${URL}/${work.id}`).set(auth).send({ name: 'Office' }).expect(200);
+    const renamed = await api()
+      .patch(`${URL}/${work.id}`)
+      .set(auth)
+      .send({ name: 'Office' })
+      .expect(200);
     expect(renamed.body).toMatchObject({ name: 'Office', color: '#ff0000' });
 
     await api().delete(`${URL}/${work.id}`).set(auth).expect(204);
@@ -40,7 +46,7 @@ describe('tags', () => {
     await api().post(URL).set(auth).send({ name: 'work' }).expect(409);
   });
 
-  it("are private to each user", async () => {
+  it('are private to each user', async () => {
     const alice = await registerUser();
     const bob = await registerUser();
     const tag = (await api().post(URL).set(alice.auth).send({ name: 'Secret' })).body;

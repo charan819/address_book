@@ -10,13 +10,21 @@ export async function listTags(ownerId) {
   const [tags, counts] = await Promise.all([
     Tag.find({ owner: ownerId }).collation({ locale: 'en', strength: 2 }).sort({ name: 1 }),
     Contact.aggregate([
-      { $match: { owner: new mongoose.Types.ObjectId(ownerId), deletedAt: null } },
+      {
+        $match: {
+          owner: new mongoose.Types.ObjectId(ownerId),
+          deletedAt: null,
+        },
+      },
       { $unwind: '$tags' },
       { $group: { _id: '$tags', count: { $sum: 1 } } },
     ]),
   ]);
   const countById = new Map(counts.map((c) => [String(c._id), c.count]));
-  return tags.map((tag) => ({ ...tag.toJSON(), contactCount: countById.get(tag.id) ?? 0 }));
+  return tags.map((tag) => ({
+    ...tag.toJSON(),
+    contactCount: countById.get(tag.id) ?? 0,
+  }));
 }
 
 export async function createTag(ownerId, data) {

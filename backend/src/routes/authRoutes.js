@@ -5,7 +5,12 @@ import * as auth from '../controllers/authController.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { validate } from '../middleware/validate.js';
 import { authRateLimit } from '../middleware/rateLimit.js';
-import { registerBody, loginBody, updateMeBody, changePasswordBody } from '../validation/schemas.js';
+import {
+  registerBody,
+  loginBody,
+  updateMeBody,
+  changePasswordBody,
+} from '../validation/schemas.js';
 
 export const authRoutes = Router();
 

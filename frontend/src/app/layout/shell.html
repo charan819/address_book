@@ -1,0 +1,84 @@
+<mat-toolbar class="toolbar">
+  @if (isMobile()) {
+    <button matIconButton (click)="sidenav.toggle()" aria-label="Open menu">
+      <mat-icon>menu</mat-icon>
+    </button>
+  }
+  <a class="brand" routerLink="/contacts">
+    <mat-icon>import_contacts</mat-icon>
+    <span>Address Book</span>
+  </a>
+
+  <span class="spacer"></span>
+
+  <button
+    matIconButton
+    (click)="theme.toggle()"
+    [matTooltip]="theme.theme() === 'light' ? 'Dark mode' : 'Light mode'"
+    aria-label="Toggle dark mode"
+  >
+    <mat-icon>{{ theme.theme() === 'light' ? 'dark_mode' : 'light_mode' }}</mat-icon>
+  </button>
+
+  @if (auth.user(); as user) {
+    <button
+      matIconButton
+      [matMenuTriggerFor]="userMenu"
+      aria-label="Account menu"
+      data-testid="user-menu"
+    >
+      <mat-icon>account_circle</mat-icon>
+    </button>
+    <mat-menu #userMenu="matMenu">
+      <div class="user-info">
+        <strong>{{ user.name }}</strong>
+        <span>{{ user.email }}</span>
+      </div>
+      <mat-divider />
+      <a mat-menu-item routerLink="/settings">
+        <mat-icon>settings</mat-icon>
+        <span>Settings</span>
+      </a>
+      <button mat-menu-item (click)="auth.logout()" data-testid="logout">
+        <mat-icon>logout</mat-icon>
+        <span>Log out</span>
+      </button>
+    </mat-menu>
+  }
+</mat-toolbar>
+
+<mat-sidenav-container class="container">
+  <mat-sidenav
+    #sidenav
+    [mode]="isMobile() ? 'over' : 'side'"
+    [opened]="!isMobile()"
+    class="sidenav"
+  >
+    <mat-nav-list>
+      @for (item of navItems; track item.label) {
+        <a
+          mat-list-item
+          [routerLink]="item.link"
+          [queryParams]="item.query"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [routerLinkActiveOptions]="{
+            paths: 'exact',
+            queryParams: 'exact',
+            fragment: 'ignored',
+            matrixParams: 'ignored',
+          }"
+          [activated]="rla.isActive"
+          (click)="closeIfMobile(sidenav)"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="content">
+    <router-outlet />
+  </mat-sidenav-content>
+</mat-sidenav-container>

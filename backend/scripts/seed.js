@@ -13,7 +13,11 @@ import { Contact } from '../src/models/Contact.js';
 import { Tag } from '../src/models/Tag.js';
 import { RefreshToken } from '../src/models/RefreshToken.js';
 
-const DEMO = { name: 'Demo User', email: 'demo@example.com', password: 'demo12345' };
+const DEMO = {
+  name: 'Demo User',
+  email: 'demo@example.com',
+  password: 'demo12345',
+};
 
 const TAGS = [
   { name: 'Family', color: '#e53935' },
@@ -24,7 +28,17 @@ const TAGS = [
 
 // [firstName, lastName, company, jobTitle, city, state, country, tags, favourite]
 const PEOPLE = [
-  ['Aarav', 'Sharma', 'Infosys', 'Software Engineer', 'Bengaluru', 'Karnataka', 'India', ['Work'], true],
+  [
+    'Aarav',
+    'Sharma',
+    'Infosys',
+    'Software Engineer',
+    'Bengaluru',
+    'Karnataka',
+    'India',
+    ['Work'],
+    true,
+  ],
   ['Ananya', 'Reddy', '', '', 'Hyderabad', 'Telangana', 'India', ['Family'], true],
   ['Rohan', 'Mehta', 'TCS', 'Project Manager', 'Mumbai', 'Maharashtra', 'India', ['Work']],
   ['Priya', 'Nair', '', '', 'Kochi', 'Kerala', 'India', ['Friends']],
@@ -45,7 +59,16 @@ const PEOPLE = [
   ['Isha', 'Gupta', '', '', 'Kolkata', 'West Bengal', 'India', ['Family', 'Friends']],
   ['Daniel', 'Lee', 'Samsung', 'Engineer', 'Seoul', '', 'South Korea', ['Work']],
   ['Kavya', 'Menon', '', '', 'Thiruvananthapuram', 'Kerala', 'India', ['Gym']],
-  ['Aditya', 'Kulkarni', 'Swiggy', 'Backend Developer', 'Bengaluru', 'Karnataka', 'India', ['Work']],
+  [
+    'Aditya',
+    'Kulkarni',
+    'Swiggy',
+    'Backend Developer',
+    'Bengaluru',
+    'Karnataka',
+    'India',
+    ['Work'],
+  ],
   ['Neha', 'Bose', '', '', 'Kolkata', 'West Bengal', 'India', []],
   ['Omar', 'Hassan', '', '', 'Dubai', '', 'UAE', ['Friends']],
 ];
@@ -56,12 +79,12 @@ const digits = (i, n) => String(9876500000 + i * 7919).slice(0, n);
 function birthdayFor(i) {
   // Spread birthdays out; make a few fall in the next couple of weeks for the widget.
   const today = new Date();
-  const year = 1980 + (i * 3) % 25;
+  const year = 1980 + ((i * 3) % 25);
   if (i % 6 === 0) {
     return new Date(Date.UTC(year, today.getUTCMonth(), today.getUTCDate() + (i % 14)));
   }
   if (i % 4 === 3) return null;
-  return new Date(Date.UTC(year, (i * 5) % 12, 1 + (i * 7) % 28));
+  return new Date(Date.UTC(year, (i * 5) % 12, 1 + ((i * 7) % 28)));
 }
 
 async function seed() {
@@ -99,12 +122,38 @@ async function seed() {
         birthday: birthdayFor(i),
         notes: i % 5 === 0 ? 'Met at the 2024 tech meetup.' : '',
         phones: [
-          { label: 'mobile', number: indian ? `+91 ${digits(i, 5)} ${digits(i + 1, 5)}` : `+1 555 01${String(i).padStart(2, '0')}`, isPrimary: true },
-          ...(i % 3 === 0 ? [{ label: 'home', number: `040 ${digits(i + 2, 8)}`, isPrimary: false }] : []),
+          {
+            label: 'mobile',
+            number: indian
+              ? `+91 ${digits(i, 5)} ${digits(i + 1, 5)}`
+              : `+1 555 01${String(i).padStart(2, '0')}`,
+            isPrimary: true,
+          },
+          ...(i % 3 === 0
+            ? [
+                {
+                  label: 'home',
+                  number: `040 ${digits(i + 2, 8)}`,
+                  isPrimary: false,
+                },
+              ]
+            : []),
         ],
         emails: [
-          { label: 'personal', email: `${firstName}.${lastName}@example.com`.toLowerCase(), isPrimary: true },
-          ...(company ? [{ label: 'work', email: `${firstName.toLowerCase()}@${company.toLowerCase().replace(/[^a-z]/g, '')}.example`, isPrimary: false }] : []),
+          {
+            label: 'personal',
+            email: `${firstName}.${lastName}@example.com`.toLowerCase(),
+            isPrimary: true,
+          },
+          ...(company
+            ? [
+                {
+                  label: 'work',
+                  email: `${firstName.toLowerCase()}@${company.toLowerCase().replace(/[^a-z]/g, '')}.example`,
+                  isPrimary: false,
+                },
+              ]
+            : []),
         ],
         addresses: [
           {

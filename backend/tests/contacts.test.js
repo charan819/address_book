@@ -25,7 +25,9 @@ describe('creating contacts', () => {
 
   it('keeps leading zeros and + in phone numbers (stored as text)', async () => {
     const { auth } = await registerUser();
-    const contact = await createContact(auth, { phones: [{ number: '+91 098765 43210' }] });
+    const contact = await createContact(auth, {
+      phones: [{ number: '+91 098765 43210' }],
+    });
     expect(contact.phones[0].number).toBe('+91 098765 43210');
   });
 
@@ -37,10 +39,21 @@ describe('creating contacts', () => {
         { label: 'mobile', number: '9876543210', isPrimary: true },
       ],
       emails: [{ label: 'work', email: 'R@Work.com' }],
-      addresses: [{ label: 'home', city: 'Hyderabad', postalCode: '500001', country: 'India' }],
+      addresses: [
+        {
+          label: 'home',
+          city: 'Hyderabad',
+          postalCode: '500001',
+          country: 'India',
+        },
+      ],
     });
     expect(contact.phones.map((p) => p.isPrimary)).toEqual([false, true]);
-    expect(contact.emails[0]).toEqual({ label: 'work', email: 'r@work.com', isPrimary: true });
+    expect(contact.emails[0]).toEqual({
+      label: 'work',
+      email: 'r@work.com',
+      isPrimary: true,
+    });
     expect(contact.addresses[0].postalCode).toBe('500001');
   });
 
@@ -49,7 +62,11 @@ describe('creating contacts', () => {
     const res = await api()
       .post(URL)
       .set(auth)
-      .send({ firstName: 'X', emails: [{ email: 'nope' }], phones: [{ number: 'abc' }] })
+      .send({
+        firstName: 'X',
+        emails: [{ email: 'nope' }],
+        phones: [{ number: 'abc' }],
+      })
       .expect(400);
     const fields = res.body.error.details.map((d) => d.field).sort();
     expect(fields).toEqual(['emails.0.email', 'phones.0.number']);
@@ -61,7 +78,9 @@ describe('ownership (security)', () => {
   it("a user cannot see, change or delete someone else's contact", async () => {
     const alice = await registerUser();
     const bob = await registerUser();
-    const alicesContact = await createContact(alice.auth, { firstName: 'Secret' });
+    const alicesContact = await createContact(alice.auth, {
+      firstName: 'Secret',
+    });
     const path = `${URL}/${alicesContact.id}`;
 
     await api().get(path).set(bob.auth).expect(404);
@@ -124,7 +143,11 @@ describe('updating', () => {
       .set(auth)
       .send({ isFavorite: true })
       .expect(200);
-    expect(res.body).toMatchObject({ firstName: 'Meera', company: 'Acme', isFavorite: true });
+    expect(res.body).toMatchObject({
+      firstName: 'Meera',
+      company: 'Acme',
+      isFavorite: true,
+    });
     expect(res.body.phones).toHaveLength(1);
   });
 
@@ -132,7 +155,11 @@ describe('updating', () => {
     const { auth } = await registerUser();
     const contact = await createContact(auth, { birthday: '1995-08-15' });
     expect(contact.birthday).toBe('1995-08-15T00:00:00.000Z');
-    const res = await api().patch(`${URL}/${contact.id}`).set(auth).send({ birthday: null }).expect(200);
+    const res = await api()
+      .patch(`${URL}/${contact.id}`)
+      .set(auth)
+      .send({ birthday: null })
+      .expect(200);
     expect(res.body.birthday).toBeNull();
   });
 });
@@ -175,7 +202,11 @@ describe('search, filter, sort, pagination', () => {
   async function seed() {
     const user = await registerUser();
     const tag = (await api().post('/api/v1/tags').set(user.auth).send({ name: 'Work' })).body;
-    await createContact(user.auth, { firstName: 'John', lastName: 'Smith', company: 'Acme' });
+    await createContact(user.auth, {
+      firstName: 'John',
+      lastName: 'Smith',
+      company: 'Acme',
+    });
     await createContact(user.auth, {
       firstName: 'jane',
       lastName: 'Doe',
@@ -183,8 +214,15 @@ describe('search, filter, sort, pagination', () => {
       tags: [tag.id],
       isFavorite: true,
     });
-    await createContact(user.auth, { firstName: 'Zara', phones: [{ number: '+44 7700 900123' }] });
-    await createContact(user.auth, { firstName: 'Arjun', company: 'Globex', tags: [tag.id] });
+    await createContact(user.auth, {
+      firstName: 'Zara',
+      phones: [{ number: '+44 7700 900123' }],
+    });
+    await createContact(user.auth, {
+      firstName: 'Arjun',
+      company: 'Globex',
+      tags: [tag.id],
+    });
     return { ...user, tag };
   }
 
@@ -213,13 +251,23 @@ describe('search, filter, sort, pagination', () => {
   it('sorts by name case-insensitively, both directions', async () => {
     const { auth } = await seed();
     expect(names(await api().get(URL).set(auth))).toEqual(['Arjun', 'jane', 'John', 'Zara']);
-    expect(names(await api().get(`${URL}?sort=-name`).set(auth))).toEqual(['Zara', 'John', 'jane', 'Arjun']);
+    expect(names(await api().get(`${URL}?sort=-name`).set(auth))).toEqual([
+      'Zara',
+      'John',
+      'jane',
+      'Arjun',
+    ]);
   });
 
   it('paginates', async () => {
     const { auth } = await seed();
     const res = await api().get(`${URL}?pageSize=3&page=2`).set(auth).expect(200);
-    expect(res.body).toMatchObject({ total: 4, page: 2, pageSize: 3, totalPages: 2 });
+    expect(res.body).toMatchObject({
+      total: 4,
+      page: 2,
+      pageSize: 3,
+      totalPages: 2,
+    });
     expect(names(res)).toEqual(['Zara']);
   });
 

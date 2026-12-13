@@ -1,0 +1,150 @@
+<div class="page narrow">
+  <a matButton routerLink="/contacts" class="back">
+    <mat-icon>arrow_back</mat-icon>
+    All contacts
+  </a>
+
+  @if (loading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (error()) {
+    <p class="error-box" role="alert">{{ error() }}</p>
+  }
+
+  @if (contact(); as c) {
+    @if (c.deletedAt) {
+      <div class="trash-banner">
+        <mat-icon>delete</mat-icon>
+        <span>This contact is in the trash.</span>
+        <button matButton="tonal" (click)="restore(c)">Restore</button>
+      </div>
+    }
+
+    <header class="hero">
+      <app-avatar [firstName]="c.firstName" [lastName]="c.lastName" [size]="88" />
+      <div class="title">
+        <h1 data-testid="contact-name">{{ c.firstName }} {{ c.lastName }}</h1>
+        @if (c.jobTitle || c.company) {
+          <p class="muted">
+            {{ c.jobTitle }}{{ c.jobTitle && c.company ? ' at ' : '' }}{{ c.company }}
+          </p>
+        }
+        @if (c.tags.length) {
+          <div class="tags">
+            @for (tagId of c.tags; track tagId) {
+              @if (tagsService.byId().get(tagId); as t) {
+                <a
+                  class="tag-chip"
+                  [style.--tag-color]="t.color"
+                  [routerLink]="['/contacts']"
+                  [queryParams]="{ tag: t.id }"
+                >
+                  {{ t.name }}
+                </a>
+              }
+            }
+          </div>
+        }
+      </div>
+      @if (!c.deletedAt) {
+        <div class="actions">
+          <button
+            matIconButton
+            (click)="toggleFavorite(c)"
+            [matTooltip]="c.isFavorite ? 'Remove from favourites' : 'Add to favourites'"
+            [attr.aria-label]="c.isFavorite ? 'Remove from favourites' : 'Add to favourites'"
+            [class.on]="c.isFavorite"
+            class="star"
+          >
+            <mat-icon [class.filled]="c.isFavorite">star</mat-icon>
+          </button>
+          <a matButton="tonal" [routerLink]="['/contacts', c.id, 'edit']" data-testid="edit">
+            <mat-icon>edit</mat-icon> Edit
+          </a>
+          <button matButton="outlined" class="danger-text" (click)="delete(c)" data-testid="delete">
+            <mat-icon>delete</mat-icon> Delete
+          </button>
+        </div>
+      }
+    </header>
+
+    <div class="sections">
+      @if (c.phones.length) {
+        <section class="info-card">
+          <h2><mat-icon>call</mat-icon> Phone</h2>
+          @for (p of c.phones; track $index) {
+            <div class="row">
+              <a [href]="'tel:' + p.number">{{ p.number }}</a>
+              <span class="label"
+                >{{ p.label }}{{ p.isPrimary && c.phones.length > 1 ? ' · primary' : '' }}</span
+              >
+            </div>
+          }
+        </section>
+      }
+
+      @if (c.emails.length) {
+        <section class="info-card">
+          <h2><mat-icon>mail</mat-icon> Email</h2>
+          @for (e of c.emails; track $index) {
+            <div class="row">
+              <a [href]="'mailto:' + e.email">{{ e.email }}</a>
+              <span class="label"
+                >{{ e.label }}{{ e.isPrimary && c.emails.length > 1 ? ' · primary' : '' }}</span
+              >
+            </div>
+          }
+        </section>
+      }
+
+      @if (c.addresses.length) {
+        <section class="info-card">
+          <h2><mat-icon>home</mat-icon> Address</h2>
+          @for (a of c.addresses; track $index) {
+            <div class="row address">
+              <div>
+                @for (line of formatAddress(a); track $index) {
+                  <div>{{ line }}</div>
+                }
+              </div>
+              <div class="address-side">
+                <span class="label">{{ a.label }}</span>
+                <a matButton [href]="mapsLink(a)" target="_blank" rel="noopener">
+                  <mat-icon>map</mat-icon> Map
+                </a>
+              </div>
+            </div>
+          }
+        </section>
+      }
+
+      @if (c.birthday) {
+        <section class="info-card">
+          <h2><mat-icon>cake</mat-icon> Birthday</h2>
+          <div class="row">
+            <span>{{ c.birthday | date: 'd MMMM yyyy' : 'UTC' }}</span>
+            <span class="label plain">{{ age() }} years old</span>
+          </div>
+        </section>
+      }
+
+      @if (c.notes) {
+        <section class="info-card">
+          <h2><mat-icon>notes</mat-icon> Notes</h2>
+          <p class="notes">{{ c.notes }}</p>
+        </section>
+      }
+
+      @if (!c.phones.length && !c.emails.length && !c.addresses.length && !c.birthday && !c.notes) {
+        <p class="muted">
+          No details yet. <a [routerLink]="['/contacts', c.id, 'edit']">Add some</a>.
+        </p>
+      }
+    </div>
+
+    <p class="meta muted">
+      Added {{ c.createdAt | date: 'mediumDate' }} · Updated {{ c.updatedAt | date: 'medium' }}
+    </p>
+  }
+</div>
