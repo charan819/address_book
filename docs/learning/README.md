@@ -15,6 +15,7 @@ Read them in order. Each one ends with **"Check yourself"** questions. Try answe
 | 07 | [The frontend](07-frontend.md) | Angular components, signals, routing, forms, Material |
 | 08 | [Testing](08-testing.md) | The three kinds of tests and what each one proves |
 | 09 | [Interview prep](09-interview-prep.md) | Your project story + practice questions with answers |
+| 10 | [Deployment](10-deployment.md) | GitHub, CI, Render, MongoDB Atlas, environment variables |
 
 ## How to study
 1. **Read** a lesson.

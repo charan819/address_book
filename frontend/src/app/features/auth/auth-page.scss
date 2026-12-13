@@ -85,7 +85,17 @@ form {
 }
 
 .demo {
-  margin: 20px 0 0;
-  font: var(--mat-sys-body-small);
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
   color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  .dev-note {
+    margin: 8px 0 0;
+    font: var(--mat-sys-body-small);
+  }
 }

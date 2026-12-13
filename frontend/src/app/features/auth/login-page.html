@@ -57,11 +57,21 @@
 
     <p class="switch">New here? <a routerLink="/register">Create an account</a></p>
 
-    @if (showDemoHint) {
-      <p class="demo">
-        Demo account: <code>demo@example.com</code> / <code>demo12345</code><br />
-        (run <code>npm run seed</code> in <code>backend/</code> first)
-      </p>
-    }
+    <div class="demo">
+      <p>Just looking around?</p>
+      <button
+        matButton="tonal"
+        type="button"
+        (click)="tryDemo()"
+        [disabled]="loading()"
+        data-testid="try-demo"
+      >
+        <mat-icon>play_arrow</mat-icon>
+        Try the demo account
+      </button>
+      @if (isDev) {
+        <p class="dev-note">(locally, run <code>npm run seed</code> first)</p>
+      }
+    </div>
   </section>
 </main>

@@ -31,7 +31,7 @@ export class LoginPage {
   readonly returnUrl = input<string>();
   readonly expired = input<string>();
 
-  protected readonly showDemoHint = isDevMode();
+  protected readonly isDev = isDevMode();
   protected readonly hidePassword = signal(true);
   protected readonly loading = signal(false);
   protected readonly error = signal('');
@@ -40,6 +40,12 @@ export class LoginPage {
     email: ['', [Validators.required, Validators.email]],
     password: ['', Validators.required],
   });
+
+  /** Fills in the shared demo account (created by backend/scripts/seed.js) and logs in. */
+  protected tryDemo(): void {
+    this.form.setValue({ email: 'demo@example.com', password: 'demo12345' });
+    this.submit();
+  }
 
   protected submit(): void {
     if (this.form.invalid) {

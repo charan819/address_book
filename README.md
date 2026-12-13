@@ -1,5 +1,9 @@
 # Address Book v2
 
+[![CI](https://github.com/charan819/address_book/actions/workflows/ci.yml/badge.svg)](https://github.com/charan819/address_book/actions/workflows/ci.yml)
+
+**Live demo:** _link coming after the first deployment_. Click **"Try the demo account"** on the login page.
+
 A full-stack contacts app built with the **MEAN** stack (MongoDB, Express, Angular, Node.js).
 
 It's a ground-up rebuild of an earlier tutorial project ([what the old app did](docs/legacy-app.md)).
@@ -146,6 +150,29 @@ Base URL `/api/v1`. All contact and tag routes need `Authorization: Bearer <acce
 
 Errors always look like `{ "error": { "code": "...", "message": "...", "details": [...] } }`.
 Try them all in [`backend/requests.http`](backend/requests.http).
+
+---
+
+## Deployment (free)
+
+The live demo runs on free tiers: **Render** runs the app (one Node service that serves both the API and the
+built Angular site) and **MongoDB Atlas** hosts the database. **GitHub Actions** runs all tests on every push and
+pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
+To deploy your own copy:
+1. **MongoDB Atlas**: create a free M0 cluster and a database user, allow network access from `0.0.0.0/0`,
+   and copy the connection string with the database name added:
+   `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/address-book?retryWrites=true&w=majority`
+2. **Render**: sign in with GitHub, choose **New → Blueprint**, pick this repo, and paste the connection string
+   when asked for `MONGODB_URI`. [`render.yaml`](render.yaml) defines everything else, and the JWT secret is
+   generated for you.
+3. **Demo data** (optional): run the seed once against Atlas from your machine:
+   `MONGODB_URI="<atlas string>" npm run seed` (Git Bash) or
+   `$env:MONGODB_URI="<atlas string>"; npm run seed` (PowerShell).
+4. **Keep it awake** (optional): free Render apps sleep after 15 min idle. A free UptimeRobot monitor on
+   `https://<your-app>.onrender.com/api/v1/health` every 10 minutes keeps it awake.
+
+Every push to `main` redeploys automatically. More detail in [lesson 10](docs/learning/10-deployment.md).
 
 ---
 

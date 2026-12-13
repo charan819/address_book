@@ -12,7 +12,9 @@
     "build": "npm --prefix frontend run build",
     "test": "npm --prefix backend test",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "start": "npm --prefix backend start",
+    "build:prod": "npm --prefix backend ci --omit=dev && npm --prefix frontend ci --include=dev && npm --prefix frontend run build"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",

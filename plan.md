@@ -16,7 +16,7 @@ instead of step-by-step sessions. The teach-back and mock-interview steps are st
 | 2 · Same features, done right | ✅ All items, including 42 backend tests and 6 browser tests |
 | 3 · Richer contacts | ✅ All items except **avatar photo upload** (initials avatars only) |
 | 4 · Power features | ✅ search, filter, sort, pagination, trash, birthdays · ⬜ import/export, duplicates/merge, AI quick-add |
-| 5 · Ship it | ✅ settings (name, password), README with screenshots · ⬜ delete account, full-stack Docker, GitHub + CI, deployment, TypeScript backend |
+| 5 · Ship it | ✅ settings (name, password), README with screenshots, GitHub Actions CI, Render + Atlas deployment setup (`render.yaml`), demo login button · ⬜ delete account, full-stack Docker, TypeScript backend |
 
 Small differences from the plan: there's no `/contacts` split view (list and detail are separate pages), and
 invalid ids return 404 rather than 400.

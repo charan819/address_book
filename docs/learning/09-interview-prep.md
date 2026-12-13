@@ -92,11 +92,18 @@ loaded data replaced the form rows, Angular reused the old inputs, which were st
 I switched to tracking by the row object and added a browser test that checks the field's displayed value. My
 first test didn't catch the bug because it only checked saved data, which taught me to test what the user sees.
 
-**16. What would you improve next?**
-Deploy it with CI/CD (GitHub Actions running the tests on every push), import/export as vCard/CSV, contact
-photos, forgot-password emails, and maybe AI quick-add (paste an email signature and the fields get filled).
+**16. How is it deployed?**
+GitHub Actions runs the backend tests, a production build and the browser tests on every push and pull
+request. Merging to `main` makes Render rebuild and redeploy automatically. In production one Express service
+serves both the API and the built Angular files, so the secure login cookie works without CORS. The database is
+MongoDB Atlas. Secrets like the JWT key and the database URL are environment variables, never in the code.
+It's all on free tiers.
 
-**17. How did you use AI?**
+**17. What would you improve next?**
+Import/export as vCard/CSV, contact photos, forgot-password emails, and maybe AI quick-add (paste an email
+signature and the fields get filled in).
+
+**18. How did you use AI?**
 As a pair programmer. I set the goals and made the decisions: staying on MEAN, the security approach, which
 features to build. The AI helped write and review code. I made sure I understood every part, and the tests make
 sure the behaviour is what I intended.
