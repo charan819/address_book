@@ -1,7 +1,25 @@
 # Address Book v2: Rebuild Plan (Learning-First)
 
-> Status: **DRAFT for review** · last updated 2026-12-12
-> Companion doc: [README.md](README.md) describes what the current app does today.
+> Status: **Phases 1–3 built, Phase 4 partly built** · last updated 2026-12-12
+> Companion docs: [README.md](README.md) (the new app) · [docs/legacy-app.md](docs/legacy-app.md) (the old app)
+> · [docs/learning/](docs/learning/README.md) (lessons)
+
+## Progress so far (2026-12-12)
+
+You asked to build first and learn afterwards, so the lessons became written notes in `docs/learning/`
+instead of step-by-step sessions. The teach-back and mock-interview steps are still to do.
+
+| Phase | Status |
+|---|---|
+| 0 · Learn to read code | 📘 Written as lessons 01–02 and 05 (interactive sessions still to do) |
+| 1 · Setup | ✅ v2 branch, `legacy/`, Node 26 LTS, MongoDB in Docker, Express + Angular 22 + Material, seed script |
+| 2 · Same features, done right | ✅ All items, including 42 backend tests and 6 browser tests |
+| 3 · Richer contacts | ✅ All items except **avatar photo upload** (initials avatars only) |
+| 4 · Power features | ✅ search, filter, sort, pagination, trash, birthdays · ⬜ import/export, duplicates/merge, AI quick-add |
+| 5 · Ship it | ✅ settings (name, password), README with screenshots · ⬜ delete account, full-stack Docker, GitHub + CI, deployment, TypeScript backend |
+
+Small differences from the plan: there's no `/contacts` split view (list and detail are separate pages), and
+invalid ids return 404 rather than 400.
 
 ---
 
