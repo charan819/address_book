@@ -1,0 +1,27 @@
+# Render "Blueprint": tells Render how to build and run this app.
+# Render reads this file when you choose  New → Blueprint  and pick this GitHub repo.
+# After that, every push to the `main` branch redeploys automatically.
+#
+# One web service serves both the API (/api/...) and the Angular website.
+# The database is MongoDB Atlas (free M0), whose connection string you paste in when asked.
+
+services:
+  - type: web
+    name: address-book
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm run build:prod
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      # Render generates a long random secret for signing login tokens.
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      # Your MongoDB Atlas connection string. Render asks for it during setup (never commit it).
+      - key: MONGODB_URI
+        sync: false

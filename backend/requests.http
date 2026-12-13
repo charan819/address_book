@@ -1,0 +1,109 @@
+### Address Book API: clickable example requests
+### Open this file in VS Code with the "REST Client" extension and click "Send Request"
+### above any request. Run them top to bottom: "login" saves the token for the rest.
+### Requires: docker compose up -d   ·   npm run seed   ·   npm run dev
+
+@base = http://localhost:5000/api/v1
+
+### Health check
+GET {{base}}/health
+
+### Register a new account (change the email if it already exists)
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "My Name",
+  "email": "me@example.com",
+  "password": "password123"
+}
+
+### Log in as the demo user. The token from this response is used below.
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "demo@example.com",
+  "password": "demo12345"
+}
+
+@token = {{login.response.body.accessToken}}
+
+### Who am I?
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### List contacts (first page, sorted by name)
+GET {{base}}/contacts
+Authorization: Bearer {{token}}
+
+### Search + filter + sort + paginate
+GET {{base}}/contacts?search=hyderabad&favorite=false&sort=-name&page=1&pageSize=5
+Authorization: Bearer {{token}}
+
+### Create a contact
+# @name created
+POST {{base}}/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "firstName": "Test",
+  "lastName": "Person",
+  "company": "Example Co",
+  "birthday": "1998-04-21",
+  "phones": [{ "label": "mobile", "number": "+91 98765 43210" }],
+  "emails": [{ "label": "work", "email": "test@example.com" }],
+  "addresses": [{ "label": "home", "line1": "1 Main Road", "city": "Hyderabad", "postalCode": "500001", "country": "India" }]
+}
+
+@contactId = {{created.response.body.id}}
+
+### Get one contact
+GET {{base}}/contacts/{{contactId}}
+Authorization: Bearer {{token}}
+
+### Update only some fields
+PATCH {{base}}/contacts/{{contactId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isFavorite": true, "jobTitle": "Manager" }
+
+### Validation error example (no first name, bad email)
+POST {{base}}/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "lastName": "NoFirstName", "emails": [{ "email": "not-an-email" }] }
+
+### Move to trash
+DELETE {{base}}/contacts/{{contactId}}
+Authorization: Bearer {{token}}
+
+### See the trash
+GET {{base}}/contacts?trash=true
+Authorization: Bearer {{token}}
+
+### Undo the delete
+POST {{base}}/contacts/{{contactId}}/restore
+Authorization: Bearer {{token}}
+
+### Upcoming birthdays (next 30 days)
+GET {{base}}/contacts/birthdays/upcoming?days=30
+Authorization: Bearer {{token}}
+
+### Tags with contact counts
+GET {{base}}/tags
+Authorization: Bearer {{token}}
+
+### Create a tag
+POST {{base}}/tags
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Neighbours", "color": "#8e24aa" }
+
+### No token → 401
+GET {{base}}/contacts

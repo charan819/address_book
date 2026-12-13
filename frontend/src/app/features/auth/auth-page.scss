@@ -1,0 +1,101 @@
+// Shared by the login and register pages.
+
+.auth-page {
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: var(--mat-sys-surface-container-low);
+}
+
+.card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 28px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: var(--mat-sys-surface);
+  box-shadow: var(--mat-sys-level2);
+  text-align: center;
+}
+
+.logo {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  mat-icon {
+    font-size: 30px;
+    width: 30px;
+    height: 30px;
+  }
+}
+
+h1 {
+  font: var(--mat-sys-headline-small);
+  margin: 16px 0 4px;
+}
+
+.subtitle {
+  color: var(--mat-sys-on-surface-variant);
+  margin: 0 0 24px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.submit {
+  height: 44px;
+  margin-top: 8px;
+
+  mat-spinner {
+    margin: 0 auto;
+  }
+}
+
+.switch {
+  margin: 20px 0 0;
+}
+
+.error,
+.notice {
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin: 0 0 16px;
+  text-align: left;
+}
+
+.error {
+  background: var(--mat-sys-error-container);
+  color: var(--mat-sys-on-error-container);
+}
+
+.notice {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+
+.demo {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  .dev-note {
+    margin: 8px 0 0;
+    font: var(--mat-sys-body-small);
+  }
+}
