@@ -1,5 +1,4 @@
 // Route guards decide whether a page may be opened.
-// The old app had none: the address pages opened even when logged out.
 
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';

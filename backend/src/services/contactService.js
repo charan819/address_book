@@ -1,7 +1,6 @@
 // All contact logic. Every single function takes `ownerId` and puts it in the
 // database filter, so a user can only ever read or change their OWN contacts.
 // If someone asks for another user's contact, the query simply finds nothing → 404.
-// (The old app let anyone read/update/delete any address if they knew its id.)
 
 import { Contact } from '../models/Contact.js';
 import { Tag } from '../models/Tag.js';

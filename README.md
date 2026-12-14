@@ -2,11 +2,9 @@
 
 [![CI](https://github.com/charan819/address_book/actions/workflows/ci.yml/badge.svg)](https://github.com/charan819/address_book/actions/workflows/ci.yml)
 
-**Live demo:** _link coming after the first deployment_. Click **"Try the demo account"** on the login page.
-
 A full-stack contacts app built with the **MEAN** stack (MongoDB, Express, Angular, Node.js).
 
-It's a ground-up rebuild of an earlier tutorial project ([what the old app did](docs/legacy-app.md)).
+It's a ground-up rebuild of my earlier tutorial project ([why I rebuilt it](#why-i-rebuilt-it)).
 The rebuild fixes the old app's security holes, reorganizes the code properly, adds automated tests and
 grows it into a real product: multiple phone numbers, tags, favourites, search, trash with undo, birthdays,
 and dark mode.
@@ -53,6 +51,41 @@ and dark mode.
 | Backend | Node.js 24+, Express 5, Zod (validation), JSON Web Tokens, bcrypt |
 | Database | MongoDB 8 (in Docker) via Mongoose |
 | Tests | Vitest + Supertest + in-memory MongoDB (backend), Playwright (browser) |
+
+---
+
+## Why I rebuilt it
+
+[`legacy/`](legacy/) holds my first version, built by following a tutorial. It worked, but it had real problems:
+
+| Old app | Now |
+|---|---|
+| Anyone could read, change or delete any address just by knowing its id (no login or ownership check) | Every query is filtered by the logged-in user, and tests prove one user can't reach another's data |
+| A public endpoint returned users' password hashes | Password hashes are never sent; API responses only include safe fields |
+| Tokens were signed with one secret and checked with a different, hard-coded one | All settings are read and checked once at startup; the app refuses to start if one is missing |
+| Pages opened even when logged out; the token sat in `localStorage` | Route guards, a short-lived token kept in memory, and a secure `httpOnly` refresh cookie |
+| No input validation, wrong status codes, no error handling, no tests | Zod validation, one consistent error format, correct status codes, 48 automated tests |
+| One phone and one address per contact, no search | Multiple phones/emails/addresses, tags, favourites, search, filters, trash, birthdays |
+
+---
+
+## Design decisions
+
+- **Short-lived access token + refresh cookie.** The access token (15 min) lives only in memory, so a
+  script injected into the page can't steal a long-lived login from `localStorage`. The refresh token sits in an
+  `httpOnly` cookie that JavaScript can't read. It is rotated on every use, and only its SHA-256 hash is stored,
+  so a database leak doesn't leak working sessions.
+- **Routes → controllers → services.** Routes only wire URLs to middleware, controllers translate HTTP to
+  function calls, and services hold the logic and database queries. Each layer can be read and tested on its own.
+- **Ownership enforced in the query.** Every service function takes `ownerId` and puts it in the database
+  filter. A request for someone else's contact simply finds nothing and returns 404, which also avoids revealing
+  that the contact exists.
+- **Soft delete.** Deleting sets `deletedAt` instead of removing the document, which makes Undo and the Trash
+  page possible. Normal queries filter out deleted contacts.
+- **Validation at the edge.** Zod schemas check every request body and query before it reaches a controller, so
+  the rest of the code can trust its input.
+- **One origin in production.** Express serves both the API and the built Angular site, so the secure cookie
+  works without CORS configuration.
 
 ---
 
@@ -120,9 +153,7 @@ address_book/
 │   ├── shared/              avatar, confirm dialog, notifications
 │   └── features/            auth, contacts, tags, settings pages
 ├── e2e/                     Playwright browser tests
-├── docs/
-│   ├── learning/            plain-English lessons explaining how everything works
-│   └── legacy-app.md        what the original app did and what was wrong with it
+├── docs/screenshots/         images used in this README
 ├── legacy/                  the original tutorial code, kept for comparison
 └── docker-compose.yml       MongoDB
 ```
@@ -155,7 +186,7 @@ Try them all in [`backend/requests.http`](backend/requests.http).
 
 ## Deployment (free)
 
-The live demo runs on free tiers: **Render** runs the app (one Node service that serves both the API and the
+The app is set up to run on free tiers: **Render** runs the app (one Node service that serves both the API and the
 built Angular site) and **MongoDB Atlas** hosts the database. **GitHub Actions** runs all tests on every push and
 pull request ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
@@ -172,13 +203,4 @@ To deploy your own copy:
 4. **Keep it awake** (optional): free Render apps sleep after 15 min idle. A free UptimeRobot monitor on
    `https://<your-app>.onrender.com/api/v1/health` every 10 minutes keeps it awake.
 
-Every push to `main` redeploys automatically. More detail in [lesson 10](docs/learning/10-deployment.md).
-
----
-
-## Learn how it works
-
-Start with [docs/learning/README.md](docs/learning/README.md): a series of short lessons covering the
-architecture, the backend, login & security, the database, the Angular frontend, testing, and interview prep.
-
-The plan for this rebuild is in [plan.md](plan.md).
+Every push to `main` redeploys automatically.

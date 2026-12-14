@@ -47,7 +47,7 @@ export class RegisterPage {
     this.loading.set(true);
     this.error.set('');
 
-    // Registering also logs the user in (the old app made you log in separately).
+    // Registering also logs the user in.
     this.auth.register(this.form.getRawValue()).subscribe({
       next: (user) => {
         this.notify.success(`Welcome, ${user.name}!`);

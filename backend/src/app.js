@@ -4,7 +4,7 @@
 //
 // In production the same app also serves the built Angular website, so the site and
 // the API share one address (one origin). That keeps the secure login cookie working
-// without any CORS setup (see docs/learning/10-deployment.md).
+// without any CORS setup.
 
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

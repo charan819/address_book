@@ -22,7 +22,7 @@ function sendSession(res, status, user, tokens) {
 
 export async function register(req, res) {
   const user = await authService.register(req.valid.body);
-  // Unlike the old app, registering logs you in straight away.
+  // Registering also starts a session, so the user is logged in straight away.
   sendSession(res, 201, user, await authService.issueTokens(user.id));
 }
 
