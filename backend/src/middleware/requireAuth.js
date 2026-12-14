@@ -4,8 +4,7 @@
 // checks the token's signature and expiry, and stores the user's id on `req.userId`.
 // Controllers then pass `req.userId` to services, which filter every query by it.
 //
-// In the old app each controller decoded the token itself (and 3 of 5 forgot to).
-// Now it lives in exactly one place.
+// Keeping this check in one place means no route can forget to do it.
 
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';

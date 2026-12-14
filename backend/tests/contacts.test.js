@@ -73,7 +73,7 @@ describe('creating contacts', () => {
   });
 });
 
-// The most important tests: the old app let anyone read/update/delete any address.
+// The most important tests: one user must never reach another user's data.
 describe('ownership (security)', () => {
   it("a user cannot see, change or delete someone else's contact", async () => {
     const alice = await registerUser();

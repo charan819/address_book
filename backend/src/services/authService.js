@@ -1,6 +1,6 @@
 // Everything about accounts and login sessions.
 //
-// How login works (see docs/learning/04-how-login-works.md):
+// How login works:
 //  1. Access token: a short-lived JWT (15 min). The frontend keeps it in memory and
 //     sends it as "Authorization: Bearer ..." on every request.
 //  2. Refresh token: a long random string (7 days) in an httpOnly cookie that

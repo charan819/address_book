@@ -3,7 +3,7 @@
 //  2. if the API answers 401 (token expired), silently refreshes the token once
 //     and retries the original request, so the user never notices.
 //
-// In the old app every component read the token from localStorage and built headers itself.
+// Components never handle tokens or auth headers themselves.
 
 import { HttpErrorResponse, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
 import { inject } from '@angular/core';

@@ -1,6 +1,6 @@
 // Reads all settings from environment variables and checks them once, at startup.
 // If something required is missing, the app stops immediately with a clear message
-// instead of failing later in a confusing way (like the old app's JWT secret mismatch).
+// instead of failing later in a confusing way.
 
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
